@@ -9,6 +9,9 @@ on:
 jobs:
   build:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: MSF-Player
     steps:
       - uses: actions/checkout@v4
 
@@ -17,11 +20,12 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@v3
 
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
+          build-root-directory: MSF-Player
 
       - name: Build debug APK
         run: gradle assembleDebug --stacktrace
@@ -29,4 +33,4 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: MSF-Player-debug-apk
-          path: app/build/outputs/apk/debug/app-debug.apk
+          path: MSF-Player/app/build/outputs/apk/debug/app-debug.apk
