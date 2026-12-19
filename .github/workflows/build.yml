@@ -15,7 +15,9 @@ jobs:
       - name: Locate project (unzips automatically if a zip was uploaded)
         run: |
           if [ -z "$(find . -name settings.gradle.kts -not -path './.git/*' | head -1)" ]; then
-            for z in $(find . -name '*.zip' -not -path './.git/*'); do
+            # NUL-separated loop: safe for file names with spaces or brackets, e.g. "MSF-Player-ready (1).zip"
+            find . -name '*.zip' -not -path './.git/*' -print0 | while IFS= read -r -d '' z; do
+              echo "Unzipping: $z"
               unzip -o -q "$z" -d "$(dirname "$z")/_unzipped"
             done
           fi
@@ -29,7 +31,7 @@ jobs:
           distribution: temurin
           java-version: 17
 
-      - uses: android-actions/setup-android@v4
+      - uses: android-actions/setup-android@v3
 
       - uses: gradle/actions/setup-gradle@v4
         with:
